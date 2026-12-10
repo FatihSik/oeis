@@ -1,0 +1,20 @@
+[Unit]
+Description=Gilbreath conjecture verification (a(17) run, 0 -> 1e17)
+After=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/gilbreath
+# Same chunk width as the Mac run (1e11), so chunk numbers line up for cross-checking.
+ExecStart=/home/ubuntu/gilbreath/gilbreath run --target 1e17 --width 1e11 --log /home/ubuntu/gilbreath/a17.log
+StandardOutput=append:/home/ubuntu/gilbreath/run.out
+StandardError=append:/home/ubuntu/gilbreath/run.out
+# Crash or kill -> start again after 30 s. Reaching the target exits cleanly and is not restarted.
+Restart=on-failure
+RestartSec=30
+# A spot interruption gives about 2 minutes; the program stops cleanly on SIGTERM.
+TimeoutStopSec=100
+
+[Install]
+WantedBy=multi-user.target
