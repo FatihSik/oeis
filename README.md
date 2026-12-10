@@ -10,6 +10,7 @@ more terms, independently checking published terms, and preparing b-files for su
 |---|---|---|---|
 | [A393110](A393110-gilbreath/) | Gilbreath's conjecture: depth of the difference triangle of the primes below 10^n | Stopped (a(17) published elsewhere first) | Independent verification for every prime below **2.333 × 10^15**; matches the published a(11)…a(15); Mac and AWS runs agree on all 14,690 shared chunks |
 | [A402424](A402424-gilbreath-gaps/) | Difference triangle of the first n prime gaps | Done | Extended from 92 to **10^6 terms** (a(10^6) = 146, as stated in the entry); new formula linking it to A000232, checked for all n ≤ 10^6 |
+| [A403325, A403326, A403328, A403329](A403325-hessenberg-toeplitz/) | Largest/smallest determinant and permanent of Hessenberg–Toeplitz matrices with entries 1…n+1 | Running (n = 15, 16 on AWS) | Extended all four from n = 10 to **n = 14** so far; every value re-checked independently |
 
 ## Layout
 
