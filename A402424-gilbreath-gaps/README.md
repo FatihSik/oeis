@@ -33,6 +33,34 @@ g++ -O3 -march=native -o a402424 a402424.cpp    # -mcpu=native on Apple Silicon
 - a(10^6) = 146, as the entry's comments say.
 - The first 10^5 terms come out identical whether the run stops at 10^5 or goes on to 10^6.
 
+## Relation to A000232 and A393110
+
+**a(n) = max{ m : A000232(m) + m ≤ n }, or 0 if there is no such m.**
+
+[A000232](https://oeis.org/A000232)(m) is the position (counting from 0) of the first entry bigger
+than 2 in the m-th row of differences of the primes. That row is row m − 1 of the gap triangle,
+and the entry at position i of it uses gaps i … i + m − 1. So row m − 1 of the triangle of the
+first n gaps contains an entry bigger than 2 exactly when A000232(m) + m ≤ n, and a(n), being one
+more than the deepest such row, is the largest m with A000232(m) + m ≤ n.
+
+Checked for every n ≤ 10^6 against the A000232 b-file (terms 1…150): no exceptions. For example
+A000232(146) = 733576 gives the last jump in this range, a(733722) = 146, and A000232(147) = 1094274
+says a(n) stays 146 until n = 1094421. Since the A000232 b-file reaches m = 968, this determines
+every a(n) up to about 5 × 10^13.
+
+**a(π(10^k) − 1) = A393110(k) − 1.** The triangle of the first n gaps is the Gilbreath triangle of
+the first n + 1 primes without its top row, so a(n) = G(n + 1) − 1, where G is the Gilbreath depth.
+Checked for k = 2…7:
+
+| k | π(10^k) − 1 | a | A393110(k) |
+|---|---|---|---|
+| 2 | 24 | 4 | 5 |
+| 3 | 167 | 14 | 15 |
+| 4 | 1228 | 34 | 35 |
+| 5 | 9591 | 64 | 65 |
+| 6 | 78497 | 94 | 95 |
+| 7 | 664578 | 134 | 135 |
+
 ## Files
 
 | | |
