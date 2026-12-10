@@ -1,0 +1,15 @@
+[Unit]
+Description=Hessenberg-Toeplitz search (OEIS A403325/6/8/9)
+After=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/ht
+ExecStart=/home/ubuntu/ht/run_all.sh
+StandardOutput=append:/home/ubuntu/ht/run.out
+StandardError=append:/home/ubuntu/ht/run.out
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
