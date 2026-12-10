@@ -21,8 +21,8 @@ The published entries go up to n = 10. This folder extends all four.
 | 12 | 899911891116200 | −164164858341392 | 16830983703181792 | 1514272 |
 | 13 | 50179466073198433 | −7890667506535031 | 1150287408562470737 | 5170048 |
 | 14 | 3015979298817504796 | −400948150555252304 | 84841822790206269376 | 17651648 |
-| 15 | running | | | |
-| 16 | queued | | | |
+| 15 | 194402899335279073999 | −21927743770340160049 | 6717138888763967316143 | 60266496 |
+| 16 | running | | | |
 
 Matrices attaining them, written as b, a₀, a₁, …, aₙ₋₁:
 
@@ -32,16 +32,17 @@ Matrices attaining them, written as b, a₀, a₁, …, aₙ₋₁:
 | 12 | 13,12,1,11,2,10,3,9,4,8,5,7,6 | 13,12,1,9,8,2,11,3,10,4,7,5,6 |
 | 13 | 14,13,1,12,2,11,3,10,4,9,5,8,6,7 | 14,13,1,10,8,3,12,2,11,4,9,5,7,6 |
 | 14 | 15,14,1,13,2,12,3,11,4,10,5,9,6,8,7 | 15,14,1,11,8,4,13,2,12,3,10,5,9,6,7 |
+| 15 | 16,15,1,14,2,13,3,12,4,11,5,10,6,9,7,8 | 16,15,1,13,9,4,14,2,12,3,11,5,10,6,8,7 |
 
 The maximum permanent is always attained at b = n + 1, a = n, n − 1, …, 1 and the minimum
-permanent at b = 1, a = 2, 3, …, n + 1 (for n = 11 … 14).
+permanent at b = 1, a = 2, 3, …, n + 1 (for n = 11 … 15).
 
 ## Observations (checked, not proved)
 
-- **A403328(n) = [A403267](https://oeis.org/A403267)(n) for 7 ≤ n ≤ 14**: the maximum permanent is the
+- **A403328(n) = [A403267](https://oeis.org/A403267)(n) for 7 ≤ n ≤ 15**: the maximum permanent is the
   permanent of the matrix in A403267. (For n ≤ 6 they differ: A403328(2) = 11, A403267(2) = 7.)
-- **A403329(n) = 4·a(n−1) − 2·a(n−2)** holds for all terms from n = 4 to 14.
-- For n = 11 … 14 the maximum determinant is attained at b = n + 1 and
+- **A403329(n) = 4·a(n−1) − 2·a(n−2)** holds for all terms from n = 4 to 15.
+- For n = 11 … 15 the maximum determinant is attained at b = n + 1 and
   a = n, 1, n − 1, 2, n − 2, 3, … (alternating from the top and the bottom); this is not the
   case for n = 10.
 
@@ -61,7 +62,7 @@ per matrix. Every one of the (n + 1)! matrices is evaluated exactly in 128-bit i
 The search is split into (n+1)·n·(n−1)·(n−2) tasks (one per choice of b, a₀, a₁, a₂); each
 finished task is appended to a log at once, so the run survives interruptions (it ran on an AWS
 spot c8g.48xlarge, 192 Graviton4 cores). Running times there: n = 13 about 1 minute, n = 14 about
-18 minutes (before the closed-form speed-up, which made it 3.5× faster).
+18 minutes (before the closed-form speed-up, which made it 3.5× faster), n = 15 about 70 minutes (after it).
 
 ## Checks
 
