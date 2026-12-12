@@ -1,0 +1,79 @@
+# Circulant matrices with permuted rows: extremal determinants and permanents
+
+Take an n × n circulant matrix whose first row is a permutation of 1 … n (or of 0 … n − 1); each
+later row is the row above shifted one place to the right. Ten OEIS entries ask for the largest or
+smallest determinant or permanent of such matrices:
+
+| | rows from 1 … n | rows from 0 … n − 1 |
+|---|---|---|
+| max determinant | [A328030](https://oeis.org/A328030) (to n = 15) | [A392190](https://oeis.org/A392190) (to n = 12) |
+| min determinant | [A392187](https://oeis.org/A392187) (to n = 14) | [A392191](https://oeis.org/A392191) (to n = 13) |
+| min \|determinant\| > 0 | [A309257](https://oeis.org/A309257) (to n = 15) | [A392338](https://oeis.org/A392338) (to n = 13) |
+| max permanent | [A392188](https://oeis.org/A392188) (to n = 11) | [A392192](https://oeis.org/A392192) (to n = 11) |
+| min permanent | [A392189](https://oeis.org/A392189) (to n = 11) | [A392193](https://oeis.org/A392193) (to n = 11) |
+
+`circ.cpp` computes all ten in one program: determinants to n = 18, permanents to n = 15.
+
+## Status
+
+Code ready and tested against every published term; the AWS run (see [`../aws`](../aws)) has not
+been started yet.
+
+## Method
+
+Write the first row as a₀ … aₙ₋₁ (a permutation of 0 … n − 1), f(x) = Σ aₖ xᵏ and w = e^(2πi/n).
+
+**Symmetry.** Replacing aₖ by a₍ᵤₖ₊ₛ₎ (u a unit mod n, s any shift) permutes rows and columns, so the
+permanent is unchanged and the determinant changes at most in sign. These n·φ(n) maps act freely on
+the rows, and every orbit has exactly one row with a₀ = 0 and a₁ smaller than every aₚ at a unit
+position p > 1. Only these (n − 1)!/φ(n) rows are evaluated (the program checks the count).
+
+**Determinants.** det = f(1) · R with R = ∏_{j=1}^{n−1} f(wʲ). Adding 1 to every entry changes only
+the eigenvalue f(1) (from n(n − 1)/2 to n(n + 1)/2), so a single search over R gives both families:
+
+> det(rows from 1 … n) = det(rows from 0 … n − 1) · (n + 1)/(n − 1)
+
+For odd n, R = ∏ |f(wʲ)|² ≥ 0; for even n a shift by one flips the sign of R, so min det = −max det.
+The search evaluates the |f(wʲ)| in floating point, incrementally along the depth-first search,
+with rigorous error bounds; only rows whose bounds could beat the best value so far (a tiny
+fraction) are evaluated exactly: R modulo two 63-bit primes p ≡ 1 (mod n) combined by the Chinese
+remainder theorem. Singular matrices are recognised exactly (f(−1) = 0, or the cyclotomic polynomial
+Φ_d divides f mod (x^d − 1)).
+
+**Permanents.** Ryser's formula, using that rotating a column set rotates the row sums: only column
+sets containing column 0 are needed, weighted n/|S|. The row sums sit in one 16-byte vector, so a
+Gray-code step is one vector addition, and the product of the 16 bytes is taken exactly with widening
+multiplies (8 × 16-bit, 4 × 32-bit, 2 × 64-bit, one 64 × 64 → 128-bit).
+
+Both searches are split into tasks (by a₁ … a₄); each finished task is logged at once, so a run can
+be stopped and resumed at any time ([`tasklog.hpp`](tasklog.hpp)).
+
+## Checks
+
+- `./circ selftest` reproduces every published term of all ten sequences up to n = 13 (determinants)
+  and n = 11 (permanents), checks the number of rows evaluated, and compares the exact-determinant,
+  singularity and fast-permanent routines with plain Bareiss elimination and plain Ryser on random rows.
+- The AWS queue first re-derives the published n = 14 determinant terms (A328030, A392187, A309257)
+  before the new ones.
+- `verify.py` rebuilds every reported matrix and recomputes its determinant and permanent with exact
+  Python integers.
+
+## Observations (proved above, not yet in the entries)
+
+- A392190(n) = (n − 1)/(n + 1) · A328030(n), A392191(n) = (n − 1)/(n + 1) · A392187(n) and
+  A392338(n) = (n − 1)/(n + 1) · A309257(n) for n ≥ 2. So the published A328030 and A309257 already
+  give A392190(13 … 15), A392191(14) and A392338(14 … 15).
+
+## Running
+
+```
+g++ -O3 -std=c++17 -march=native -pthread -o circ circ.cpp     # -mcpu=native on ARM
+./circ selftest
+./circ det 16            # resumable; ./circ status det 16 shows progress
+./circ perm 13
+python3 verify.py        # checks results.txt
+```
+
+Speed (one x86 core in testing): determinants about 50 ns per row (n = 14: 1.04 × 10⁹ rows),
+permanents about 5 ns per column set per matrix. Estimated on 192 Graviton4 cores: det n = 17 a few
+minutes, n = 18 about 5 hours; perm n = 14 a few minutes, n = 15 about 2.5 hours.
