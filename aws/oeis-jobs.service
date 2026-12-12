@@ -1,0 +1,15 @@
+[Unit]
+Description=OEIS computations (job queue in aws/jobs.txt)
+After=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=@REPO@
+ExecStart=/bin/bash @REPO@/aws/run-jobs.sh
+StandardOutput=append:@REPO@/aws/state/run.out
+StandardError=append:@REPO@/aws/state/run.out
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target
