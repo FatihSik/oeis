@@ -57,6 +57,20 @@ be stopped and resumed at any time ([`tasklog.hpp`](tasklog.hpp)).
   before the new ones.
 - `verify.py` rebuilds every reported matrix and recomputes its determinant and permanent with exact
   Python integers.
+- `circ_check.cpp` is a second, deliberately simple determinant search sharing no code with `circ.cpp`:
+  rows from 1 … n with n first, the multiplier symmetry applied by explicitly comparing every image,
+  and every determinant computed exactly by Gaussian elimination modulo four primes (no floating
+  point, no screening). It reproduces all published terms up to n = 12 and re-runs n = 14 and 15 on AWS.
+
+## Correction: A328030(15)
+
+The entry gives a(15) = 26173529641406219400, but the circulant matrix with first row
+1, 2, 10, 8, 14, 4, 12, 6, 7, 15, 11, 3, 13, 9, 5 (which is row 15 of the companion entry
+[A328029](https://oeis.org/A328029), the maximising first rows) has determinant
+**26217887820341243400**, larger than the published value. This was checked with four independent exact
+methods (rational Gaussian elimination, Berkowitz's division-free algorithm, the resultant
+Res(x¹⁵ − 1, f(x)), and elimination modulo five primes with the Chinese remainder theorem). Our exhaustive
+search finds the same matrix and value as the maximum, so a(15) = 26217887820341243400.
 
 ## Observations (proved above, not yet in the entries)
 
