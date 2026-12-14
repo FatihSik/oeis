@@ -45,7 +45,7 @@
 
 using tl::str;
 
-static const int MAXN = 18;
+static const int MAXN = 19;
 static int N;
 static bool isUnit[MAXN + 1];
 
@@ -54,9 +54,9 @@ static int phi(int n) { int c = 0; for (int k = 1; k <= n; k++) if (gcd(k, n) ==
 static long double factl(int n) { long double f = 1; for (int i = 2; i <= n; i++) f *= i; return f; }
 
 // ---------------------------------------------------------------- task prefixes
-// a task fixes a_1..a_L (L = min(4, n-1)); a_0 = 0 always
+// a task fixes a_1..a_L (L = min(4, n-1), 5 for n >= 19); a_0 = 0 always
 static std::vector<std::vector<int>> make_tasks(int n) {
-  int L = std::min(4, n - 1);
+  int L = std::min(n >= 19 ? 5 : 4, n - 1);
   std::vector<std::vector<int>> out;
   std::vector<int> cur;
   std::vector<bool> used(n, false);
@@ -186,14 +186,29 @@ static bool phi_divides(const int* a, int d) {
 
 // ---------------------------------------------------------------- results
 struct DetRes {
-  i128 maxR; std::vector<int> wmax;    // R with the largest |R|
+  static constexpr size_t KEEP = 64;   // at most this many maximising classes are listed (all are counted)
+  i128 maxR; std::vector<int> wmax;    // R with the largest |R| (first class found)
+  long nmax; std::vector<std::vector<int>> wall;  // number of classes attaining max |R|, and their rows
   i128 minpos; std::vector<int> wmin;  // smallest |R| > 0 (0 = none yet)
   int sing; std::vector<int> wsing;    // a singular matrix exists
   long cnt;
-  void init() { maxR = 0; minpos = 0; sing = 0; cnt = 0; wmax.clear(); wmin.clear(); wsing.clear(); }
+  void init() { maxR = 0; minpos = 0; sing = 0; cnt = 0; nmax = 0; wmax.clear(); wmin.clear(); wsing.clear(); wall.clear(); }
+  void add_tie(const std::vector<std::vector<int>>& w, long k) {
+    nmax += k;
+    for (const auto& x : w) if (wall.size() < KEEP) wall.push_back(x);
+  }
+  std::string wall_str() const {
+    if (wall.empty()) return "-";
+    std::string s;
+    for (size_t i = 0; i < wall.size(); i++) s += (i ? ";" : "") + tl::join(wall[i]);
+    return s;
+  }
   static i128 ab(i128 x) { return x < 0 ? -x : x; }
   void merge(const DetRes& o) {
-    if (!o.wmax.empty() && (wmax.empty() || ab(o.maxR) > ab(maxR))) { maxR = o.maxR; wmax = o.wmax; }
+    if (!o.wmax.empty()) {
+      if (wmax.empty() || ab(o.maxR) > ab(maxR)) { maxR = o.maxR; wmax = o.wmax; nmax = o.nmax; wall = o.wall; }
+      else if (ab(o.maxR) == ab(maxR)) add_tie(o.wall, o.nmax);
+    }
     if (o.minpos > 0 && (minpos == 0 || o.minpos < minpos)) { minpos = o.minpos; wmin = o.wmin; }
     if (o.sing && !sing) { sing = 1; wsing = o.wsing; }
     cnt += o.cnt;
@@ -201,10 +216,11 @@ struct DetRes {
   std::string fields() const {
     return "maxR=" + str(maxR) + " wmax=" + (wmax.empty() ? "-" : tl::join(wmax)) + " minpos=" + str(minpos) +
            " wmin=" + (wmin.empty() ? "-" : tl::join(wmin)) + " sing=" + std::to_string(sing) +
-           " wsing=" + (wsing.empty() ? "-" : tl::join(wsing)) + " cnt=" + std::to_string(cnt);
+           " wsing=" + (wsing.empty() ? "-" : tl::join(wsing)) + " nmax=" + std::to_string(nmax) + " wall=" + wall_str() +
+           " cnt=" + std::to_string(cnt);
   }
   bool parse(const std::string& l) {
-    for (const char* k : {"maxR", "wmax", "minpos", "wmin", "sing", "wsing", "cnt"})
+    for (const char* k : {"maxR", "wmax", "minpos", "wmin", "sing", "wsing", "nmax", "wall", "cnt"})
       if (tl::field(l, k).empty()) return false;
     maxR = tl::parse_i128(tl::field(l, "maxR"));
     minpos = tl::parse_i128(tl::field(l, "minpos"));
@@ -212,6 +228,10 @@ struct DetRes {
     cnt = atol(tl::field(l, "cnt").c_str());
     auto w = [&](const char* k) { std::string s = tl::field(l, k); return s == "-" ? std::vector<int>() : tl::split_ints(s); };
     wmax = w("wmax"); wmin = w("wmin"); wsing = w("wsing");
+    nmax = atol(tl::field(l, "nmax").c_str());
+    wall.clear();
+    std::string a = tl::field(l, "wall");
+    if (a != "-") { size_t p = 0; while (p <= a.size()) { size_t q = a.find(';', p); if (q == std::string::npos) q = a.size(); wall.push_back(tl::split_ints(a.substr(p, q - p))); p = q + 1; } }
     return true;
   }
 };
@@ -295,7 +315,12 @@ struct DetSearch {
     i128 x = exact_R(a);
     i128 ax = x < 0 ? -x : x;
     if (ax == 0) { if (!r.sing) { r.sing = 1; r.wsing.assign(a, a + N); } return; }
-    if (r.wmax.empty() || ax > DetRes::ab(r.maxR)) { r.maxR = x; r.wmax.assign(a, a + N); bestMaxD = (double)ax * (1 - 1e-9); }
+    if (r.wmax.empty() || ax > DetRes::ab(r.maxR)) {
+      r.maxR = x; r.wmax.assign(a, a + N); bestMaxD = (double)ax * (1 - 1e-9);
+      r.nmax = 1; r.wall.assign(1, r.wmax);
+    } else if (ax == DetRes::ab(r.maxR)) {
+      r.nmax++; if (r.wall.size() < DetRes::KEEP) r.wall.emplace_back(a, a + N);
+    }
     if (r.minpos == 0 || ax < r.minpos) { r.minpos = ax; r.wmin.assign(a, a + N); bestMinD = (double)ax * (1 + 1e-9); }
   }
   void place(int p, int v) {  // set a_p = v and update the partial sums from level p-1
@@ -476,8 +501,11 @@ static void print_perm(const PermRes& g) {
 
 static long expected_classes(int n) { return (long)llroundl(factl(n - 1) / phi(n)); }
 
-static bool det_range_ok(int n) {  // |R| <= (n(n-1)/2)^(n-1) must stay below MODM/2
-  long double bound = powl((long double)n * (n - 1) / 2, n - 1);
+static bool det_range_ok(int n) {
+  // Parseval: sum_{j=1}^{n-1} |f(w^j)|^2 = n*sum a_k^2 - f(1)^2 = n^2 (n^2-1)/12 for a row 0..n-1, so by AM-GM
+  // |R| = prod |f(w^j)| <= (n^2 (n^2-1) / (12 (n-1)))^((n-1)/2); this must stay below MODM/2
+  long double S = (long double)n * n * ((long double)n * n - 1) / 12;
+  long double bound = powl(S / (n - 1), (n - 1) / 2.0L);
   return bound < (long double)MODM / 2.5L;
 }
 
@@ -514,7 +542,7 @@ static PermRes perm_all(int n, int threads) {
 
 // ---------------------------------------------------------------- self-test
 // published terms (OEIS, Dec 2026); index = n
-static const std::vector<std::string> K328030 = {"1", "1", "3", "18", "160", "2325", "41895", "961772", "26978400", "929587995", "36843728625", "1705290814194", "89802671542272", "5336424046419557", "354379732734283200", "26173529641406219400"};
+static const std::vector<std::string> K328030 = {"1", "1", "3", "18", "160", "2325", "41895", "961772", "26978400", "929587995", "36843728625", "1705290814194", "89802671542272", "5336424046419557", "354379732734283200", "26217887820341243400"};
 static const std::vector<std::string> K392187 = {"1", "1", "-3", "18", "-160", "75", "-41895", "196", "-26978400", "0", "-36843728625", "726", "-89802671542272", "1183", "-354379732734283200"};
 static const std::vector<std::string> K309257 = {"", "1", "3", "18", "80", "75", "3087", "196", "1440", "405", "6325", "726", "7488", "1183", "11025", "1800"};
 static const std::vector<std::string> K392190 = {"1", "0", "1", "9", "96", "1550", "29925", "721329", "20983200", "743670396", "30144868875", "1421075678495", "75986875920384"};
@@ -605,6 +633,18 @@ static int cmd_selftest(int threads) {
            str(g.v[2]).c_str(), str(g.v[3]).c_str(), msg.c_str());
     ok = ok && o;
   }
+  // 3. ties: every row with a_0 = 0 lies in exactly one class, and each class has phi(n) such rows, so the number
+  //    of rows (brute force) attaining max |R| must equal phi(n) * (number of maximising classes counted)
+  for (int n = 3; n <= 10; n++) {
+    DetRes g = det_all(n, threads);  // also sets N and the primes for exact_R
+    i128 M = DetRes::ab(g.maxR); long rows = 0;
+    int a[MAXN]; for (int i = 0; i < n; i++) a[i] = i;
+    do { i128 x = exact_R(a); if ((x < 0 ? -x : x) == M) rows++; } while (std::next_permutation(a + 1, a + n));
+    bool o = rows == g.nmax * phi(n) && (long)g.wall.size() == std::min<long>(g.nmax, DetRes::KEEP);
+    for (auto& w : g.wall) { i128 x = exact_R(w.data()); if ((x < 0 ? -x : x) != M) o = false; }
+    printf("  [%s] ties n=%2d: %ld maximising classes, %ld maximising rows with a_0 = 0\n", o ? " ok " : "FAIL", n, g.nmax, rows);
+    ok = ok && o;
+  }
   printf(ok ? "All tests passed.\n" : "SELFTEST FAILED - do not use the results.\n");
   return ok ? 0 : 1;
 }
@@ -651,7 +691,8 @@ int main(int argc, char** argv) {
                       " A309257=" + d.minpos1 + " A392190=" + d.maxdet0 + " A392191=" + d.mindet0 + " A392338=" +
                       d.minpos0 + " maxR=" + str(g.maxR) + " wmax=" + tl::join(g.wmax) + " minposR=" + str(g.minpos) +
                       " wmin=" + tl::join(g.wmin) + " singular=" + std::to_string(g.sing) + " wsing=" +
-                      (g.sing ? tl::join(g.wsing) : "-") + " classes=" + std::to_string(g.cnt));
+                      (g.sing ? tl::join(g.wsing) : "-") + " maxclasses=" + std::to_string(g.nmax) + " wmaxall=" +
+                      g.wall_str() + " classes=" + std::to_string(g.cnt));
     return 0;
   } else {
     if (cmd == "status") { tl::print_status<PermRes>("perm", n, (long)tasks.size(), log, [&](const PermRes& g) { print_perm(g); }); return 0; }

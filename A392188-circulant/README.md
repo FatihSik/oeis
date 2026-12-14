@@ -12,12 +12,16 @@ smallest determinant or permanent of such matrices:
 | max permanent | [A392188](https://oeis.org/A392188) (to n = 11) | [A392192](https://oeis.org/A392192) (to n = 11) |
 | min permanent | [A392189](https://oeis.org/A392189) (to n = 11) | [A392193](https://oeis.org/A392193) (to n = 11) |
 
-`circ.cpp` computes all ten in one program: determinants to n = 18, permanents to n = 15.
+`circ.cpp` computes all ten in one program: determinants to n = 19, permanents to n = 15. It also lists
+every maximising determinant class, which gives the first rows of [A328029](https://oeis.org/A328029).
 
 ## Status
 
-Code ready and tested against every published term; the AWS run (see [`../aws`](../aws)) has not
-been started yet.
+- Run 2 (Dec 12–14 2026): determinants n = 14–18 and permanents n = 12–15, in
+  [`results-aws.txt`](results-aws.txt). Submitted to the OEIS from Dec 14 2026, including the
+  correction of A328030(15) below.
+- Run 3 (queued): every maximising class for n = 13–19, giving A328029 rows for n = 16–19, and the
+  n = 19 determinant terms.
 
 ## Method
 
@@ -50,6 +54,9 @@ be stopped and resumed at any time ([`tasklog.hpp`](tasklog.hpp)).
 
 ## Checks
 
+- `./circ selftest` also checks the counting of maximising classes: for n = 3 … 10 it evaluates every
+  row with a₀ = 0 by brute force and confirms that the number of rows reaching the maximum is φ(n) times
+  the number of classes reported.
 - `./circ selftest` reproduces every published term of all ten sequences up to n = 13 (determinants)
   and n = 11 (permanents), checks the number of rows evaluated, and compares the exact-determinant,
   singularity and fast-permanent routines with plain Bareiss elimination and plain Ryser on random rows.
@@ -72,6 +79,21 @@ methods (rational Gaussian elimination, Berkowitz's division-free algorithm, the
 Res(x¹⁵ − 1, f(x)), and elimination modulo five primes with the Chinese remainder theorem). Our exhaustive
 search finds the same matrix and value as the maximum, so a(15) = 26217887820341243400.
 
+## All maximising classes and A328029
+
+[A328029](https://oeis.org/A328029) lists, for each n, the lexicographically earliest first row
+(a permutation of 1 … n) whose circulant matrix has the maximum determinant A328030(n). The search
+alone does not give it: it evaluates one row per class, and several classes can reach exactly the same
+maximum. Complementing every entry (c → n − 1 − c) negates f(wʲ) for j > 0, so it keeps |R| and maps
+a maximising class to another one; and there can also be ties that no symmetry explains (n = 10 and
+n = 12 each have 4 maximising classes, two complementary pairs).
+
+So `./circ det N` counts every class whose |R| equals the maximum (`maxclasses`) and lists them
+(`wmaxall`, up to 64). [`a328029.py`](a328029.py) builds every row of these classes and of their
+complements, keeps those whose determinant (exact, Bareiss) equals A328030(n) – for even n only half of
+them have the right sign – and prints the smallest. It reproduces the A328029 b-file rows for
+n = 9 … 15.
+
 ## Observations (proved above, not yet in the entries)
 
 - A392190(n) = (n − 1)/(n + 1) · A328030(n), A392191(n) = (n − 1)/(n + 1) · A392187(n) and
@@ -86,8 +108,10 @@ g++ -O3 -std=c++17 -march=native -pthread -o circ circ.cpp     # -mcpu=native on
 ./circ det 16            # resumable; ./circ status det 16 shows progress
 ./circ perm 13
 python3 verify.py        # checks results.txt
+python3 a328029.py       # A328029 rows from the det lines of results.txt
 ```
 
 Speed (one x86 core in testing): determinants about 50 ns per row (n = 14: 1.04 × 10⁹ rows),
 permanents about 5 ns per column set per matrix. Estimated on 192 Graviton4 cores: det n = 17 a few
-minutes, n = 18 about 5 hours; perm n = 14 a few minutes, n = 15 about 2.5 hours.
+minutes, n = 18 about 5 hours; perm n = 14 a few minutes, n = 15 about 2.5 hours. Measured in run 2:
+det n = 18 took 6.9 hours on 192 cores, so n = 19 ((18)!/18 = 17! rows) should take about 40 hours.
