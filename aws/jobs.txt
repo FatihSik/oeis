@@ -1,46 +1,14 @@
-# Job queue for one AWS machine, run in order by run-jobs.sh.
-# Each line: <folder> <command>. Every command resumes from its own log, so the queue can be
-# interrupted (spot stop, reboot) at any point. Lines already finished are listed in state/done.txt.
-# Rough times are for a 192-core Graviton4 machine (c8g/m8g .48xlarge), from benchmarks at smaller n.
-
-# A399959 Klein-bottle dimers: antidiagonal 7 re-derives 6 published terms and adds T(8,1)   (~15 min for 7..18)
-A399959-klein-bottle-dimers ./klein run 7
-A399959-klein-bottle-dimers ./klein run 8
-A399959-klein-bottle-dimers ./klein run 9
-A399959-klein-bottle-dimers ./klein run 10
-A399959-klein-bottle-dimers ./klein run 11
-A399959-klein-bottle-dimers ./klein run 12
-A399959-klein-bottle-dimers ./klein run 13
-A399959-klein-bottle-dimers ./klein run 14
-A399959-klein-bottle-dimers ./klein run 15
-A399959-klein-bottle-dimers ./klein run 16
-A399959-klein-bottle-dimers ./klein run 17
-A399959-klein-bottle-dimers ./klein run 18
-
-# Circulant determinants: n=14 re-derives published terms (A328030, A309257, A392187); 15..17 new   (~10 min)
+# One job per line: <project folder> <command>. Run in order by run-jobs.sh; each uses every core.
+# Run 3 (Dec 2026): every maximising class for the circulant determinant, for A328029 (n = 16..19),
+# plus A328030(19) and the other n = 19 determinant terms. n = 13..15 are re-run to check the new
+# output against the A328029 b-file; n = 16..18 repeat the earlier values.
+A392188-circulant ./circ det 13
 A392188-circulant ./circ det 14
 A392188-circulant ./circ det 15
 A392188-circulant ./circ det 16
 A392188-circulant ./circ det 17
-
-# Circulant permanents n = 12..14   (~10 min)
-A392188-circulant ./circ perm 12
-A392188-circulant ./circ perm 13
-A392188-circulant ./circ perm 14
-
-# A403256: n = 15, 16 re-derive published terms; 17 is also counted without the symmetry as a cross-check   (~15 min)
-A403256-distinct-sums-products ./a403256 run 15
-A403256-distinct-sums-products ./a403256 run 16
-A403256-distinct-sums-products ./a403256 run 17
-A403256-distinct-sums-products ./a403256 plain 17
-A403256-distinct-sums-products ./a403256 run 18
-A403256-distinct-sums-products ./a403256 run 19
-
-# the long ones
-A392188-circulant ./circ perm 15
 A392188-circulant ./circ det 18
+A392188-circulant sh -c 'python3 a328029.py >> results.txt'
+A392188-circulant ./circ det 19
 A392188-circulant python3 verify.py
-A399959-klein-bottle-dimers ./klein run 19
-A399959-klein-bottle-dimers ./klein run 20
-A399959-klein-bottle-dimers sh -c './klein bfile 20 > b399959.txt'
-A403256-distinct-sums-products ./a403256 run 20
+A392188-circulant sh -c 'python3 a328029.py >> results.txt'
