@@ -54,6 +54,5 @@ the pattern asked for in Problem 29 is, it is not a product of small factors for
 
 ## Files
 
-- `b071104.txt` (n = 1 … 39): the A071104 b-file. The A071103 b-file (n = 1 … 72) will be added
-  here when it is submitted.
+- `b071104.txt` (n = 1 … 39) and `b071103.txt` (n = 1 … 72): the b-files for A071104 and A071103.
 - `aztec.py`, `pfb.c`: the programs; `recheck.py`: the second run.
