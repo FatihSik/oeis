@@ -20,8 +20,12 @@ every maximising determinant class, which gives the first rows of [A328029](http
 - Run 2 (Dec 12–14 2026): determinants n = 14–18 and permanents n = 12–15, in
   [`results-aws.txt`](results-aws.txt). Submitted to the OEIS from Dec 14 2026, including the
   correction of A328030(15) below.
-- Run 3 (queued): every maximising class for n = 13–19, giving A328029 rows for n = 16–19, and the
-  n = 19 determinant terms.
+- Run 3 (Dec 14–16 2026): determinants n = 13–19 with every maximising class, in
+  [`results-aws-run3.txt`](results-aws-run3.txt). New: the n = 19 terms of all six determinant
+  sequences, and A328029 rows for n = 16–19 (from `a328029.py`). n = 14–18 agree with run 2, and every
+  value that overlaps a published term agrees with the OEIS. `verify.py` passes for n = 13–19.
+  (On the machine `verify.py` stopped at the `a328029` lines that share `results.txt`; it now skips
+  them. The run was interrupted once by a spot stop and resumed from its task log.)
 
 ## Method
 

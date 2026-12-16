@@ -77,6 +77,8 @@ def main(path):
         if not line or line.startswith("#"):
             continue
         kind = line.split()[0]
+        if kind not in ("det", "perm"):  # e.g. the a328029 lines that share results.txt
+            continue
         f = fields(line)
         n = int(f["n"])
         expect = factorial(n - 1) // phi(n)
