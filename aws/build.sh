@@ -1,19 +1,16 @@
 #!/usr/bin/env bash
 # Builds every program used by jobs.txt and runs their self-tests. Exits non-zero if anything fails,
-# in which case no job is started.
+# in which case no job is started. (Earlier runs also built A392188-circulant, A403256 and A399959;
+# add them back here if jobs.txt uses them again.)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [ "$(uname -m)" = "aarch64" ] || [ "$(uname -m)" = "arm64" ]; then ARCH=-mcpu=native; else ARCH=-march=native; fi
-CXX=${CXX:-g++}
-build() {  # folder output source
-  echo "== building $1/$2"
-  (cd "$1" && $CXX -O3 -std=c++17 $ARCH -pthread -o "$2" "$3")
-}
-build A392188-circulant circ circ.cpp
-build A403256-distinct-sums-products a403256 a403256.cpp
-build A399959-klein-bottle-dimers klein klein.cpp
+CC=${CC:-gcc}
+echo "== building A350953-symmetric-toeplitz/stoep"
+(cd A350953-symmetric-toeplitz && $CC -O3 $ARCH -pthread -o stoep stoep.c -lm)
+echo "== building A131482-tree-polyominoes/polytree"
+(cd A131482-tree-polyominoes && $CC -O3 $ARCH -pthread -o polytree polytree.c)
 echo "== self-tests"
-(cd A392188-circulant && ./circ selftest)
-(cd A403256-distinct-sums-products && ./a403256 selftest 13)
-(cd A399959-klein-bottle-dimers && ./klein selftest)
+(cd A350953-symmetric-toeplitz && python3 check.py "$(nproc)" 11 9)
+(cd A131482-tree-polyominoes && python3 check.py "$(nproc)" 20)
 echo "== all programs built and tested"

@@ -20,6 +20,16 @@ console() {
 }
 stamp() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 
+# Hard time limit: the queue stops HOURS hours after it first started, whatever happens. The deadline
+# is kept on the disk, so a restart after a spot interruption keeps the same deadline, and the
+# machine is also told to power off at the deadline in case anything hangs.
+HOURS=${OEIS_HOURS:-16}
+[ -f "$STATE/deadline" ] || echo $(( $(date +%s) + HOURS*3600 )) > "$STATE/deadline"
+DEADLINE=$(cat "$STATE/deadline")
+left() { echo $(( DEADLINE - $(date +%s) )); }
+L=$(left); [ "$L" -lt 60 ] && L=60
+sudo shutdown -h +$(( L/60 )) >/dev/null 2>&1 || true
+
 if [ -f "$STATE/ALL_DONE" ]; then
   # restarted after finishing (e.g. to copy files off): stop again later so it does not idle for long
   echo "$(stamp) queue already finished - shutting down in 60 minutes (sudo shutdown -c to cancel)"
@@ -36,9 +46,19 @@ for pass in 1 2 3; do
     grep -qxF -- "$line" "$STATE/done.txt" && continue
     if [ "$(grep -cxF -- "$line" "$STATE/fails.txt")" -ge 3 ]; then continue; fi
     dir=${line%% *}; cmd=${line#* }
+    budget=$(( $(left) - 900 ))          # stop each job 15 minutes before the deadline
+    if [ "$budget" -lt 60 ]; then
+      echo "$line" >> "$STATE/done.txt"; echo "$line" >> "$STATE/skipped.txt"
+      console "OEIS-PROGRESS $(stamp) skipped (deadline): $line"; continue
+    fi
     echo "$(stamp) START  [$dir] $cmd"
     console "OEIS-PROGRESS $(stamp) start: $line"
-    if (cd "$ROOT/$dir" && eval "$cmd" < /dev/null); then
+    (cd "$ROOT/$dir" && timeout "$budget" bash -c "$cmd" < /dev/null); rc=$?
+    if [ "$rc" = 124 ]; then
+      echo "$line" >> "$STATE/done.txt"; echo "$line" >> "$STATE/skipped.txt"
+      echo "$(stamp) TIMEOUT [$dir] $cmd"
+      console "OEIS-PROGRESS $(stamp) stopped at the deadline: $line"
+    elif [ "$rc" = 0 ]; then
       echo "$line" >> "$STATE/done.txt"
       echo "$(stamp) DONE   [$dir] $cmd"
       console "OEIS-PROGRESS $(stamp) done: $line"
@@ -54,6 +74,8 @@ done
 
 {
   echo "# OEIS job queue finished $(stamp) on $(hostname)"
+  echo "# jobs stopped or skipped at the deadline (if any):"
+  sed 's/^/#  /' "$STATE/skipped.txt" 2>/dev/null || true
   echo "# jobs that failed 3 times (if any):"
   sort "$STATE/fails.txt" | uniq -c | awk '$1 >= 3 {$1=""; print "#  " $0}'
   for f in "$ROOT"/A*/results.txt; do
@@ -67,5 +89,5 @@ touch "$STATE/ALL_DONE"
 console "OEIS-RESULTS-BEGIN"
 while IFS= read -r l; do console "$l"; sleep 0.6; done < "$STATE/summary.txt"  # stay under the kernel's message rate limit
 console "OEIS-RESULTS-END"
-echo "$(stamp) all done - see aws/state/summary.txt; shutting down in 20 minutes"
-sudo shutdown -h +20
+echo "$(stamp) all done - see aws/state/summary.txt; shutting down in 5 minutes"
+sudo shutdown -h +5

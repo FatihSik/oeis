@@ -1,14 +1,17 @@
 # One job per line: <project folder> <command>. Run in order by run-jobs.sh; each uses every core.
-# Run 3 (Dec 2026): every maximising class for the circulant determinant, for A328029 (n = 16..19),
-# plus A328030(19) and the other n = 19 determinant terms. n = 13..15 are re-run to check the new
-# output against the A328029 b-file; n = 16..18 repeat the earlier values.
-A392188-circulant ./circ det 13
-A392188-circulant ./circ det 14
-A392188-circulant ./circ det 15
-A392188-circulant ./circ det 16
-A392188-circulant ./circ det 17
-A392188-circulant ./circ det 18
-A392188-circulant sh -c 'python3 a328029.py >> results.txt'
-A392188-circulant ./circ det 19
-A392188-circulant python3 verify.py
-A392188-circulant sh -c 'python3 a328029.py >> results.txt'
+# Run 4 (Dec 2026): symmetric Toeplitz determinants and permanents (37 OEIS sequences) and
+# tree-shaped polyominoes (A131482). Cheapest and most useful first; run-jobs.sh stops the queue at
+# the deadline (16 hours after the queue first starts) and prints whatever has finished.
+# The first lines of each family re-derive published terms (n = 12 etc.) as a check.
+A350953-symmetric-toeplitz sh -c 'for s in int1 prime int0; do for n in 12 13 14; do ./stoep det $s $n $(nproc) log-det-$s-$n.txt >> results.txt || exit 1; done; done'
+A350953-symmetric-toeplitz sh -c 'for n in 13 14 15; do ./stoep det d1int $n $(nproc) log-det-d1int-$n.txt >> results.txt || exit 1; done'
+A350953-symmetric-toeplitz sh -c 'for s in d0int d1prime d0prime; do for n in 11 12 13 14 15; do ./stoep det $s $n $(nproc) log-det-$s-$n.txt >> results.txt || exit 1; done; done'
+A350953-symmetric-toeplitz sh -c 'for s in int1 int0; do for n in 11 12; do ./stoep perm $s $n $(nproc) log-perm-$s-$n.txt >> results.txt || exit 1; done; done'
+A350953-symmetric-toeplitz sh -c 'for n in 10 11 12; do ./stoep perm prime $n $(nproc) log-perm-prime-$n.txt >> results.txt || exit 1; done'
+A350953-symmetric-toeplitz sh -c 'for s in d1int d1prime d0prime; do for n in 10 11 12 13; do ./stoep perm $s $n $(nproc) log-perm-$s-$n.txt >> results.txt || exit 1; done; done'
+A131482-tree-polyominoes sh -c './polytree tree 25 $(nproc) 11 > results-n25.txt && cp results-n25.txt results.txt'
+A350953-symmetric-toeplitz sh -c 'for s in int1 prime int0; do ./stoep det $s 15 $(nproc) log-det-$s-15.txt >> results.txt || exit 1; done'
+A350953-symmetric-toeplitz sh -c 'for s in d1int d0int d1prime d0prime; do ./stoep det $s 16 $(nproc) log-det-$s-16.txt >> results.txt || exit 1; done'
+A350953-symmetric-toeplitz sh -c 'for s in int1 prime int0; do ./stoep perm $s 13 $(nproc) log-perm-$s-13.txt >> results.txt || exit 1; done'
+A350953-symmetric-toeplitz sh -c 'for s in d1int d1prime d0prime; do ./stoep perm $s 14 $(nproc) log-perm-$s-14.txt >> results.txt || exit 1; done'
+A131482-tree-polyominoes sh -c './polytree tree 26 $(nproc) 11 > results-n26.txt && cp results-n26.txt results.txt'

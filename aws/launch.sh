@@ -2,7 +2,7 @@
 # Launches one spot machine that clones this repository, builds and self-tests the programs, and
 # works through aws/jobs.txt on its own. Run it in AWS CloudShell (any region with Graviton4).
 #
-#   bash launch.sh --key KEY_PAIR_NAME --sg SECURITY_GROUP_ID [--max-price 1.60] [--name oeis-batch]
+#   bash launch.sh --key KEY_PAIR_NAME --sg SECURITY_GROUP_ID [--max-price 1.45] [--name oeis-batch]
 #                  [--repo https://github.com/FatihSik/oeis.git] [--dry-run]
 #
 # It tries every 192-core Graviton4 type (c8g/m8g/r8g, .48xlarge and .metal-48xl) in every zone of
@@ -12,7 +12,7 @@
 # not deleted, and restarted automatically when capacity returns; the work resumes from the logs.
 set -euo pipefail
 
-KEY=""; SG=""; MAXP="1.60"; NAME="oeis-batch"; REPO="https://github.com/FatihSik/oeis.git"; DRY=0
+KEY=""; SG=""; MAXP="1.45"; NAME="oeis-batch"; REPO="https://github.com/FatihSik/oeis.git"; DRY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --key) KEY=$2; shift 2 ;;
@@ -24,7 +24,7 @@ while [ $# -gt 0 ]; do
     *) echo "unknown option $1"; exit 1 ;;
   esac
 done
-[ -n "$KEY" ] && [ -n "$SG" ] || { echo "usage: bash launch.sh --key KEY_PAIR_NAME --sg SECURITY_GROUP_ID [--max-price 1.60]"; exit 1; }
+[ -n "$KEY" ] && [ -n "$SG" ] || { echo "usage: bash launch.sh --key KEY_PAIR_NAME --sg SECURITY_GROUP_ID [--max-price 1.45]"; exit 1; }
 
 REGION=${AWS_REGION:-$(aws configure get region)}
 echo "Region: $REGION"

@@ -11,6 +11,7 @@ console() {  # see run-jobs.sh
 fail() { console "OEIS-SETUP-FAILED: $*"; echo "setup failed: $*"; shutdown -h +5; exit 1; }
 
 console "OEIS-PROGRESS setup started"
+shutdown -h +90   # safety net if setup hangs; run-jobs.sh replaces it with the queue's own deadline
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q || fail "apt-get update"
 apt-get install -y -q build-essential python3 || fail "apt-get install"
