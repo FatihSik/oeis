@@ -24,3 +24,13 @@ the search visits exactly the tree-shaped polyominoes. Free counts come from Bur
   the long run).
 - For n ≤ 9, an independent Python enumeration of all fixed polyominoes, testing the tree property
   directly (n cells with exactly n − 1 adjacent pairs), gives the same fixed counts.
+
+## Results (Dec 2026)
+
+Run 4 on AWS (Dec 18 2026, 192 Graviton4 cores, 46 minutes; [`results-aws-run4.txt`](results-aws-run4.txt),
+columns: n, fixed, free, then the counts fixed by each of the 7 non-identity symmetries):
+
+**a(25) = 555568899089** (fixed tree-shaped polyominoes with 25 cells: 4444545298879).
+
+All 24 published terms are reproduced, and for every n the Burnside sum (fixed count plus the 7 symmetry
+counts) is exactly 8 times the free count. The run stopped before n = 26.
