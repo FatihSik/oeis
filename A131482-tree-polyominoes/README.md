@@ -2,7 +2,8 @@
 
 [A131482](https://oeis.org/A131482): the number of free n-celled polyominoes whose cells, joined when
 they share an edge, form a tree. The entry has a(1) … a(24) (a(18)–a(24) by John Mason, 2021).
-Run 4 on AWS (see [`../aws`](../aws)) aims at a(25) and a(26).
+New here: a(25) from a full enumeration on AWS (see [`../aws`](../aws)), and a(26) and a(27) from the
+published fixed counts plus a count of the symmetric polyominoes.
 
 ## Method
 
@@ -34,3 +35,21 @@ columns: n, fixed, free, then the counts fixed by each of the 7 non-identity sym
 
 All 24 published terms are reproduced, and for every n the Burnside sum (fixed count plus the 7 symmetry
 counts) is exactly 8 times the free count. The run stopped before n = 26.
+
+## a(26) and a(27) without a full enumeration
+
+By Burnside's lemma the free count needs the fixed count and the numbers of polyominoes invariant under
+each symmetry. The fixed counts are published in [A066158](https://oeis.org/A066158) (I. Jensen; the
+entry notes that Aleksandrowicz and Barequet confirmed the first 27 terms in 2011), and the fixed count
+of run 4 for n = 25 agrees with it. The symmetric ones are few, and `symtree.c` counts them directly by
+growing each polyomino from its centre or axis, one whole orbit at a time (the reasoning is in the
+comment at the top of the program).
+
+    cc -O3 -o symtree symtree.c
+    ./symtree 27                   # under a second; columns: n R90 R180 V D fixed free
+
+**a(26) = 2028684021722, a(27) = 7418460257624** ([`results-symtree.txt`](results-symtree.txt)).
+
+For n ≤ 25 all the symmetry counts equal those of the full enumeration by `polytree.c`, and the Burnside
+sum is divisible by 8 for every n ≤ 27. The fixed counts for n = 26 and 27 are taken from A066158, not
+recomputed here.
