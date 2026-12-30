@@ -2,8 +2,8 @@
 
 [A131482](https://oeis.org/A131482): the number of free n-celled polyominoes whose cells, joined when
 they share an edge, form a tree. The entry has a(1) … a(24) (a(18)–a(24) by John Mason, 2021).
-New here: a(25) from a full enumeration on AWS (see [`../aws`](../aws)), and a(26) and a(27) from the
-published fixed counts plus a count of the symmetric polyominoes.
+New here: a(25) from a full enumeration on AWS (see [`../aws`](../aws)), and a(26) … a(44) from the
+published fixed counts plus a count of the symmetric polyominoes ([`b131482.txt`](b131482.txt)).
 
 ## Method
 
@@ -53,3 +53,19 @@ comment at the top of the program).
 For n ≤ 25 all the symmetry counts equal those of the full enumeration by `polytree.c`, and the Burnside
 sum is divisible by 8 for every n ≤ 27. The fixed counts for n = 26 and 27 are taken from A066158, not
 recomputed here.
+
+## Up to n = 44
+
+The b-file of A066158 gives Jensen's fixed counts up to n = 44. `symtree_mt.c` is a multithreaded version
+of `symtree.c` that reaches the same n:
+
+    cc -O3 -mcpu=native -pthread -o symtree_mt symtree_mt.c
+    ./symtree_mt                   # about 11 minutes on all cores of an M5 Pro MacBook Pro (Dec 30 2026)
+
+It writes [`results-symtree-mt.txt`](results-symtree-mt.txt) (columns as above) and
+[`b131482.txt`](b131482.txt), n = 1 … 44. **a(44) = 32196397805315037971296.**
+
+Checks: the symmetry counts equal those of `polytree.c` for n ≤ 25 and those of `symtree.c` for n ≤ 34; the
+run is repeated in stages (n ≤ 36, 40, 44) that must agree with each other; the Burnside sum is divisible
+by 8 for every n ≤ 44. The fixed counts are taken from A066158 throughout. For n ≤ 27 they were confirmed by
+Aleksandrowicz and Barequet; for n = 28 … 44 they rest on Jensen's computation alone.
